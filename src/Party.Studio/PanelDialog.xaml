@@ -1,0 +1,99 @@
+<Window x:Class="Party.Studio.PanelDialog" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:c="clr-namespace:Party.Studio.Controls"
+        Width="462" SizeToContent="Height" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize"
+        FontFamily="Segoe UI Variable Text, Yu Gothic UI, Meiryo UI" FontSize="14" Foreground="#201F2D" UseLayoutRounding="True">
+  <Window.Resources>
+    <ResourceDictionary Source="Controls/Theme.xaml" />
+  </Window.Resources>
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome CaptionHeight="56" ResizeBorderThickness="0" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
+  </shell:WindowChrome.WindowChrome>
+  <Grid Margin="26,18,26,24" Background="White">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,16">
+      <Button Style="{StaticResource Plain}" DockPanel.Dock="Right" IsCancel="True" Margin="0,0,-7,0"
+              AutomationProperties.Name="閉じる" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+        <c:Icon Kind="Close" Width="18" Height="18" />
+      </Button>
+      <TextBlock Style="{StaticResource Title}" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="20" />
+    </DockPanel>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                  Focusable="False" Padding="0,2,0,5">
+      <Grid>
+        <StackPanel x:Name="Preferences" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource Field}" Text="ポーズの保持時間" Margin="0,0,0,8" />
+          <ComboBox x:Name="Hold" AutomationProperties.Name="ポーズの保持時間" AutomationProperties.AutomationId="Hold">
+            <ComboBoxItem Content="0.18 秒　すばやく反応" />
+            <ComboBoxItem Content="0.3 秒　標準" />
+            <ComboBoxItem Content="0.5 秒　誤反応を抑える" />
+            <ComboBoxItem Content="0.8 秒　しっかりキープ" />
+          </ComboBox>
+          <CheckBox x:Name="Economy" Style="{StaticResource Switch}" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
+                    FontSize="14" Content="省電力モード" Margin="0,18,0,0" AutomationProperties.AutomationId="Economy" />
+          <TextBlock Style="{StaticResource Note}" Text="映像の処理頻度を約 15 fps に抑えます。" TextWrapping="Wrap" />
+          <CheckBox x:Name="Reduce" Style="{StaticResource Switch}" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
+                    FontSize="14" Content="アニメーションを抑える" Margin="0,14,0,0" AutomationProperties.AutomationId="Reduce" />
+          <TextBlock Style="{StaticResource Note}" TextWrapping="Wrap" LineHeight="21"
+                     Text="演出を静止画で表示します。Windows でアニメーションを無効にしている場合も適用されます。" />
+          <Border Background="{StaticResource Paper}" CornerRadius="10" Padding="14" Margin="0,20,0,0">
+            <TextBlock Style="{StaticResource Note}" TextWrapping="Wrap" LineHeight="21"
+                       Text="演出と設定はこの PC に自動保存します。映像は保存・送信しません。カメラは起動時に毎回オフになります。" />
+          </Border>
+        </StackPanel>
+
+        <StackPanel x:Name="OutputOptions" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource Note}" TextWrapping="Wrap" LineHeight="22"
+                     Text="操作パネルのない 16:9 の別ウィンドウを開きます。OBS の「ウィンドウキャプチャ」で Output を選んでください。" />
+          <TextBlock Style="{StaticResource Field}" Text="出力内容" Margin="0,20,0,8" />
+          <ComboBox x:Name="Source" SelectedIndex="0" SelectionChanged="SourceChanged"
+                    AutomationProperties.Name="出力内容" AutomationProperties.AutomationId="Source">
+            <ComboBoxItem Content="演出のみ　グリーン背景" />
+            <ComboBoxItem Content="演出のみ　ブルー背景" />
+            <ComboBoxItem Content="カメラ映像 ＋ 演出" />
+          </ComboBox>
+          <TextBlock x:Name="SourceHint" Style="{StaticResource Note}" TextWrapping="Wrap" LineHeight="21" Margin="0,8,0,0" />
+          <TextBlock Style="{StaticResource Field}" Text="ウィンドウサイズ" Margin="0,20,0,8" />
+          <ComboBox x:Name="OutputSize" SelectedIndex="1" AutomationProperties.Name="ウィンドウサイズ">
+            <ComboBoxItem Content="小　画面幅の 40 %" />
+            <ComboBoxItem Content="中　画面幅の 60 %" />
+            <ComboBoxItem Content="大　画面幅の 85 %" />
+          </ComboBox>
+          <Border Background="{StaticResource Paper}" CornerRadius="10" Padding="14" Margin="0,20,0,0">
+            <TextBlock Style="{StaticResource Note}" TextWrapping="Wrap" LineHeight="21"
+                       Text="数字キーと自動認識で演出を送ります。「演出を試す」は手元だけに表示します。出力画面はドラッグで移動、ダブルクリックで拡大、Esc で閉じます。" />
+          </Border>
+        </StackPanel>
+
+        <StackPanel x:Name="Guide" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource Field}" Text="1　演出を作る" />
+          <TextBlock Style="{StaticResource Note}" TextWrapping="Wrap" LineHeight="21" Margin="0,5,0,17"
+                     Text="下のジェスチャーを選び、右側で編集します。「演出を試す」で確認し、PNG や動く APNG に保存できます。手の写真をプレビューにドロップすると手元で認識します。「写真に合成」を選んだときだけ、保存画像に写真が入ります。" />
+          <TextBlock Style="{StaticResource Field}" Text="2　手で再生する" />
+          <TextBlock x:Name="HoldHelp" Style="{StaticResource Note}" TextWrapping="Wrap" LineHeight="21" Margin="0,5,0,17" />
+          <TextBlock Style="{StaticResource Field}" Text="3　中指で遊ぶ" />
+          <TextBlock Style="{StaticResource Note}" TextWrapping="Wrap" LineHeight="21" Margin="0,5,0,17"
+                     Text="片手を保ったまま、もう片方の中指を立てると両手の演出に切り替わります。黒帯は装飾です。速い動きや認識漏れで指が見える場合があります。" />
+          <TextBlock Style="{StaticResource Field}" Text="キーボード操作" />
+          <TextBlock Style="{StaticResource Note}" TextWrapping="Wrap" LineHeight="22" Margin="0,5,0,14"
+                     Text="1 ～ 6　演出を再生（出力にも反映）&#x0a;Ctrl + Enter　手元だけで演出を試す&#x0a;P　認識を一時停止・再開&#x0a;F11　プレビューを拡大・縮小&#x0a;Esc　編集・拡大を終了、または再生中の演出を消去" />
+          <TextBlock Style="{StaticResource Note}" TextWrapping="Wrap" LineHeight="20"
+                     Text="Ctrl + O で写真や MP4 を開き、Ctrl + S で演出を保存します。動画では最長 5 秒の区間に演出をつけられます。文字入力中は数字と P が通常の文字になります。" />
+          <Border Height="1" Margin="0,18,0,12" Background="{StaticResource Line}" />
+          <DockPanel>
+            <Button DockPanel.Dock="Right" x:Name="Licenses" Click="ShowNotices" Content="ライセンス" Style="{StaticResource Plain}"
+                    AutomationProperties.AutomationId="Licenses" Width="98" Visibility="Collapsed" />
+            <TextBlock VerticalAlignment="Center" x:Name="Version" Style="{StaticResource Note}" />
+          </DockPanel>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+    <Button x:Name="Accept" Grid.Row="2" Style="{StaticResource Primary}" Margin="0,17,0,0"
+            Click="Submit" Content="完了" IsDefault="True" AutomationProperties.AutomationId="Submit" />
+  </Grid>
+</Window>

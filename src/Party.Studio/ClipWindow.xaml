@@ -1,0 +1,102 @@
+<Window x:Class="Party.Studio.ClipWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:s="clr-namespace:Party.Studio.Stage" xmlns:c="clr-namespace:Party.Studio.Controls"
+        Title="動画に演出をつける" Width="740" Height="676" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" ResizeMode="NoResize" FontFamily="Segoe UI Variable Text, Yu Gothic UI, Meiryo UI"
+        FontSize="14" Foreground="#201F2D" UseLayoutRounding="True"
+        Loaded="Open" Closing="ClosingWindow" PreviewKeyDown="OnShortcut">
+  <Window.Resources>
+    <ResourceDictionary Source="Controls/Theme.xaml" />
+  </Window.Resources>
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome CaptionHeight="62" ResizeBorderThickness="0" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
+  </shell:WindowChrome.WindowChrome>
+  <Grid Margin="24,15,24,20" Background="White">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" MinHeight="100" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,12">
+      <Button Style="{StaticResource Plain}" DockPanel.Dock="Right" Margin="6,0,-7,0" Click="Dismiss"
+              AutomationProperties.Name="閉じる" AutomationProperties.AutomationId="DismissClip"
+              shell:WindowChrome.IsHitTestVisibleInChrome="True">
+        <c:Icon Kind="Close" Width="18" Height="18" />
+      </Button>
+      <c:Icon Kind="Monitor" Width="22" Height="22" Margin="0,0,10,0" Foreground="{StaticResource Purple}" />
+      <TextBlock Style="{StaticResource Title}" FontSize="20" Text="動画に演出をつける" />
+      <TextBlock Style="{StaticResource Note}" x:Name="FileLabel" Margin="18,0,0,0" VerticalAlignment="Center"
+                 TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+    </DockPanel>
+    <c:PreviewBox Grid.Row="1">
+      <Grid Background="#171520">
+        <Viewbox Stretch="Uniform"><s:StageSurface x:Name="Preview" /></Viewbox>
+        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="13" Padding="11,6"
+                Background="#CA23192F" CornerRadius="9">
+          <TextBlock x:Name="Badge" Text="読み込み中" FontWeight="SemiBold" FontSize="12" Foreground="White"
+                     AutomationProperties.AutomationId="ClipBadge" />
+        </Border>
+        <TextBlock x:Name="Placeholder" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Text="動画を読み込んでいます…" TextWrapping="Wrap" Margin="40,0" />
+      </Grid>
+    </c:PreviewBox>
+    <Grid Grid.Row="2" x:Name="Transport" Margin="0,13,0,7" Height="48" IsEnabled="False">
+      <DockPanel x:Name="Trim">
+        <ComboBox DockPanel.Dock="Right" x:Name="Length" Width="120" AutomationProperties.Name="切り取る長さ"
+                  AutomationProperties.AutomationId="ClipLength" />
+        <TextBlock DockPanel.Dock="Right" Margin="18,0,10,0" Text="長さ" Style="{StaticResource Field}" VerticalAlignment="Center" />
+        <TextBlock Text="開始" Style="{StaticResource Field}" VerticalAlignment="Center" />
+        <TextBlock x:Name="StartLabel" Width="68" Margin="9,0" VerticalAlignment="Center"
+                   Foreground="{StaticResource Purple}" FontWeight="SemiBold" Text="00:00.0" />
+        <Slider x:Name="Start" Minimum="0" TickFrequency="0.1" SmallChange="0.1" LargeChange="1"
+                IsSnapToTickEnabled="False" VerticalAlignment="Center" Margin="5,0,3,0"
+                AutomationProperties.Name="動画の開始位置（秒）" AutomationProperties.AutomationId="ClipStart" />
+      </DockPanel>
+      <DockPanel x:Name="Playback" Visibility="Collapsed">
+        <Button x:Name="Play" Width="44" Height="40" Padding="0" Margin="0,0,12,0" Click="PlayClicked"
+                AutomationProperties.AutomationId="ClipPlay" AutomationProperties.Name="再生または一時停止">
+          <c:Icon x:Name="PlayIcon" Kind="Play" Width="17" Height="17" />
+        </Button>
+        <TextBlock x:Name="PositionText" DockPanel.Dock="Right" Style="{StaticResource Note}" VerticalAlignment="Center"
+                   Margin="12,0,0,0" TextAlignment="Right" Width="102" />
+        <Slider x:Name="Position" Minimum="0" TickFrequency="1" SmallChange="1" LargeChange="12"
+                ValueChanged="Seek" VerticalAlignment="Center" AutomationProperties.AutomationId="ClipPosition"
+                AutomationProperties.Name="再生位置（フレーム）" />
+      </DockPanel>
+    </Grid>
+    <Border Grid.Row="3" Background="{StaticResource Paper}" CornerRadius="10" Padding="14,11" MinHeight="60">
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock x:Name="Status" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                   AutomationProperties.AutomationId="ClipStatus" Text="この PC 内で処理します" />
+        <TextBlock x:Name="Hint" Margin="0,3,0,0" Style="{StaticResource Note}" TextWrapping="Wrap"
+                   Text="動画と音声は出力ウィンドウに送りません。" />
+        <ProgressBar x:Name="Progress" Margin="0,8,0,0" Height="4" Foreground="{StaticResource Purple}"
+                     Visibility="Collapsed" AutomationProperties.Name="動画の処理状況" />
+      </StackPanel>
+    </Border>
+    <Grid Grid.Row="4" Margin="0,14,0,0" Height="44">
+      <Button x:Name="Analyze" Style="{StaticResource Primary}" Click="AnalyzeClicked" IsEnabled="False"
+              AutomationProperties.Name="この区間を認識" AutomationProperties.AutomationId="Analyze">
+        <StackPanel Orientation="Horizontal">
+          <c:Icon Kind="Spark" Width="17" Height="17" Margin="0,0,9,0" />
+          <TextBlock Text="この区間を認識" />
+        </StackPanel>
+      </Button>
+      <DockPanel x:Name="Actions" Visibility="Collapsed">
+        <Button Content="区間を変更" Click="ChangeRange" AutomationProperties.AutomationId="ChangeRange" />
+        <Button x:Name="Save" DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="12,0,0,0" MinWidth="168"
+                Content="保存先を選択" Click="SaveClicked" AutomationProperties.AutomationId="SaveClip" />
+        <ComboBox x:Name="Format" SelectedIndex="0" HorizontalAlignment="Right" Width="246"
+                  AutomationProperties.AutomationId="ClipFormat" AutomationProperties.Name="動画の保存形式">
+          <ComboBoxItem Content="透過 APNG　演出のみ" />
+          <ComboBoxItem Content="MP4　映像と演出（無音）" />
+        </ComboBox>
+      </DockPanel>
+      <Button x:Name="Cancel" Content="キャンセル" Visibility="Collapsed" Click="CancelClicked"
+              AutomationProperties.AutomationId="CancelClip" />
+    </Grid>
+  </Grid>
+</Window>

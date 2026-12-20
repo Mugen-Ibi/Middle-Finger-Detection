@@ -1,4 +1,4 @@
-name: Build Windows exe
+name: Windows standalone
 
 on:
   workflow_dispatch:
@@ -9,43 +9,45 @@ on:
 permissions:
   contents: read
 
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
 jobs:
-  build:
+  verify:
     runs-on: windows-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.11"
-          cache: pip
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          node-version: "22"
-          cache: npm
-      - name: Install Python build dependencies
-        run: python -m pip install -r requirements.txt
-      - name: Install JavaScript dependencies
-        run: npm ci
-      - name: Prepare offline assets
-        run: npm run prepare:assets
-      - name: Install test browser
-        run: npx playwright install chromium
-      - name: Python unit tests
-        run: python -m unittest discover -s tests -v
-      - name: JavaScript unit tests
-        run: npm test
-      - name: Gesture regression evaluation
-        run: npm run evaluate:gestures
-      - name: Browser integration tests
-        run: npm run test:e2e
-      - name: Build executable
-        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name MiddleFingerDetection --add-data "web;web" app.py
-      - name: Test packaged executable
-        run: |
-          $env:LAUNCHER_EXE = (Resolve-Path dist\MiddleFingerDetection.exe).Path
-          npm run test:e2e
+          global-json-file: global.json
+      - name: Verify assets
+        run: ./scripts/verify-assets.ps1
+      - name: Restore locked dependencies and audit transitive packages
+        run: dotnet restore --locked-mode
+      - name: Build with analyzers
+        run: dotnet build -c Release --no-restore
+      - name: Check formatting
+        run: dotnet format MiddleFingerDetection.slnx --no-restore --verify-no-changes
+      - name: Run unit, WPF, vision and animation tests without a webcam
+        run: dotnet test -c Release --no-build --filter "TestCategory!=Hardware" --logger "console;verbosity=normal"
+      - name: Publish Windows x64
+        run: ./scripts/publish.ps1
+      - name: Check release files
+        run: ./scripts/verify-release.ps1
+      - name: Exercise the packaged executable
+        run: pwsh -NoProfile -STA -File ./scripts/smoke.ps1
+      - name: Verify unchanged lock files
+        run: git diff --exit-code -- '**/packages.lock.json'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: MiddleFingerDetection-windows-x64
-          path: dist/MiddleFingerDetection.exe
+          path: |
+            artifacts/windows/MiddleFingerDetection.exe
+            artifacts/windows/THIRD_PARTY_NOTICES.txt
+            artifacts/windows/SHA256SUMS.txt
           if-no-files-found: error
+          compression-level: 0

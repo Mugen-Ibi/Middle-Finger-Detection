@@ -1,0 +1,25 @@
+* text=auto
+*.onnx binary
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.ico binary
+*.ttf binary
+*.jsonl text eol=lf
+*.props text eol=lf
+*.json text eol=lf
+*.csproj text eol=lf
+*.pubxml text eol=lf
+*.slnx text eol=lf
+*.yml text eol=lf
+*.manifest text eol=lf
+*.sha256 text eol=lf
+.gitignore text eol=lf
+.editorconfig text eol=lf
+.gitattributes text eol=lf
+*.cs text eol=lf
+*.xaml text eol=lf
+*.ps1 text eol=lf
+*.md text eol=lf
+*.LICENSE text eol=lf
+*.txt text eol=lf

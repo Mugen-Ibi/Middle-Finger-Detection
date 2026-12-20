@@ -1,0 +1,88 @@
+<UserControl x:Class="Party.Studio.Controls.ReactionEditor" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Party.Studio.Controls">
+  <UserControl.Resources>
+    <ResourceDictionary Source="Theme.xaml" />
+  </UserControl.Resources>
+  <Border Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <DockPanel x:Name="Header" Margin="24,16,16,10">
+        <Button DockPanel.Dock="Right" Style="{StaticResource Plain}" Click="Reset" ToolTip="このジェスチャーを初期設定に戻す"
+                AutomationProperties.Name="この演出をリセット" AutomationProperties.AutomationId="ResetCue">
+          <c:Icon Kind="Reset" />
+        </Button>
+        <StackPanel Orientation="Horizontal">
+          <c:Icon Kind="Spark" Foreground="{StaticResource Purple}" Width="22" Height="22" Margin="0,0,8,0" />
+          <TextBlock Text="演出の編集" Style="{StaticResource Title}" />
+        </StackPanel>
+      </DockPanel>
+
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                    CanContentScroll="False" Padding="24,0,24,0" Focusable="False" x:Name="InspectorScroll">
+        <StackPanel>
+          <Border x:Name="PoseCard" Background="#F7F7FB" Padding="14,8" CornerRadius="12">
+            <StackPanel>
+              <DockPanel>
+                <CheckBox x:Name="Enabled" DockPanel.Dock="Right" Style="{StaticResource Switch}" Content="自動認識"
+                          AutomationProperties.AutomationId="EnableCue" Click="OnControlChanged"
+                          ToolTip="オフにすると、カメラでこのポーズを検出しても演出を再生しません" />
+                <TextBlock x:Name="Pose" Style="{StaticResource Title}" FontSize="17" />
+              </DockPanel>
+              <TextBlock x:Name="Hint" Style="{StaticResource Note}" Margin="0,2,0,2" />
+            </StackPanel>
+          </Border>
+          <TextBlock x:Name="FxLabel" Text="エフェクト" Style="{StaticResource Field}" Margin="0,15,0,6" />
+          <UniformGrid x:Name="Effects" Columns="3" Rows="2" Margin="-4,0" />
+
+          <DockPanel x:Name="FollowTools" Margin="0,15,0,0">
+            <TextBlock x:Name="FingerLabel" DockPanel.Dock="Top" Text="指先の演出" Style="{StaticResource Field}" Margin="0,0,0,8" />
+            <ComboBox x:Name="FingerBox" AutomationProperties.Name="指先の演出" AutomationProperties.AutomationId="Finger"
+                      SelectionChanged="OnControlChanged" />
+          </DockPanel>
+          <Grid x:Name="CaptionLabel" Margin="0,15,0,8">
+            <TextBlock Text="メッセージ" Style="{StaticResource Field}" />
+            <TextBlock x:Name="CharacterCount" Style="{StaticResource Note}" FontSize="12" HorizontalAlignment="Right" />
+          </Grid>
+          <TextBox x:Name="Caption" AutomationProperties.Name="メッセージ" AutomationProperties.AutomationId="Caption"
+                   TextChanged="OnControlChanged" ToolTip="文字だけ消したいときは空欄にします" />
+          <DockPanel x:Name="ColorRow" Margin="0,15,0,0">
+            <TextBlock x:Name="ColorLabel" DockPanel.Dock="Top" Text="カラー" Style="{StaticResource Field}" Margin="0,0,0,8" />
+            <UniformGrid x:Name="Swatches" Rows="1" Margin="-6,0" />
+          </DockPanel>
+          <Grid x:Name="TimeLabel" Margin="0,15,0,0">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="表示時間" Style="{StaticResource Field}" />
+            <TextBlock x:Name="DurationText" HorizontalAlignment="Right" Style="{StaticResource Field}"
+                       Foreground="{StaticResource Purple}" />
+            <Slider Grid.Row="1" x:Name="Duration" AutomationProperties.Name="表示時間（秒）" AutomationProperties.AutomationId="Duration"
+                    Minimum="1" Maximum="5" SmallChange="0.5" LargeChange="1" TickFrequency="0.5"
+                    ValueChanged="OnControlChanged" Margin="0,4,0,0" />
+          </Grid>
+        </StackPanel>
+      </ScrollViewer>
+      <DockPanel x:Name="Actions" Grid.Row="2" Margin="24,14,24,21">
+        <Button x:Name="Export" Width="46" Height="46" DockPanel.Dock="Right" Padding="0" Margin="10,0,0,0"
+                ToolTip="演出を保存（PNG・APNG ／ Ctrl + S）" AutomationProperties.Name="演出を保存"
+                AutomationProperties.AutomationId="Export" Click="ExportClicked">
+          <c:Icon Kind="Save" Width="20" Height="20" />
+        </Button>
+        <Button x:Name="TryButton" Style="{StaticResource Primary}" Height="46" Click="TryClicked" AutomationProperties.Name="演出を試す"
+                AutomationProperties.AutomationId="Rehearse" ToolTip="プレビューだけで再生します（Ctrl + Enter）">
+          <StackPanel Orientation="Horizontal">
+            <c:Icon Kind="Play" Width="17" Height="17" Margin="0,0,8,0" />
+            <TextBlock Text="演出を試す" VerticalAlignment="Center" FontSize="15" />
+          </StackPanel>
+        </Button>
+      </DockPanel>
+    </Grid>
+  </Border>
+</UserControl>

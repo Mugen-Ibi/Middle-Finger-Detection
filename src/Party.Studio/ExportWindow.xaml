@@ -1,0 +1,101 @@
+<Window x:Class="Party.Studio.ExportWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:s="clr-namespace:Party.Studio.Stage" xmlns:c="clr-namespace:Party.Studio.Controls"
+        Title="透過スタンプの保存" Width="494" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" ResizeMode="NoResize" FontFamily="Segoe UI Variable Text, Yu Gothic UI, Meiryo UI"
+        FontSize="14" Foreground="#201F2D" UseLayoutRounding="True" Closing="ClosingWindow" PreviewKeyDown="ExitOnEscape">
+  <Window.Resources>
+    <ResourceDictionary Source="Controls/Theme.xaml" />
+  </Window.Resources>
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome CaptionHeight="56" ResizeBorderThickness="0" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
+  </shell:WindowChrome.WindowChrome>
+  <Grid Margin="26,18,26,24" Background="White">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,15">
+      <Button Style="{StaticResource Plain}" DockPanel.Dock="Right" Margin="0,0,-7,0" Click="Cancel"
+              AutomationProperties.Name="閉じる" AutomationProperties.AutomationId="DismissExport"
+              shell:WindowChrome.IsHitTestVisibleInChrome="True">
+        <c:Icon Kind="Close" Width="18" Height="18" />
+      </Button>
+      <TextBlock Style="{StaticResource Title}" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="20" />
+    </DockPanel>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <StackPanel x:Name="Options">
+        <Border BorderThickness="1" BorderBrush="{StaticResource Line}" CornerRadius="10" Padding="1">
+          <Grid>
+            <Grid.Background>
+              <DrawingBrush TileMode="Tile" Viewport="0,0,24,24" ViewportUnits="Absolute">
+                <DrawingBrush.Drawing>
+                  <DrawingGroup>
+                    <GeometryDrawing Brush="#F6F6FA" Geometry="M0,0 H24 V24 H0 Z" />
+                    <GeometryDrawing Brush="#E8E8F0" Geometry="M0,0 H12 V12 H0 Z M12,12 H24 V24 H12 Z" />
+                  </DrawingGroup>
+                </DrawingBrush.Drawing>
+              </DrawingBrush>
+            </Grid.Background>
+            <Viewbox>
+              <s:StageSurface x:Name="Preview" />
+            </Viewbox>
+          </Grid>
+        </Border>
+        <UniformGrid x:Name="Layers" Rows="1" Columns="2" Margin="-4,14,-4,0">
+          <RadioButton Style="{StaticResource Tile}" x:Name="IncludeHand" Checked="Changed" Margin="4,0" Height="44"
+                       AutomationProperties.AutomationId="IncludeHand" AutomationProperties.Name="手のスタンプ">
+            <TextBlock Text="手のスタンプ" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </RadioButton>
+          <RadioButton Style="{StaticResource Tile}" x:Name="Overlay" Checked="Changed" Margin="4,0" Height="44"
+                       AutomationProperties.AutomationId="OverlayOnly" AutomationProperties.Name="演出のみ">
+            <TextBlock Text="演出のみ" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </RadioButton>
+          <RadioButton Style="{StaticResource Tile}" x:Name="Composite" Checked="Changed" Margin="4,0" Height="44"
+                       Visibility="Collapsed" AutomationProperties.AutomationId="Composite" AutomationProperties.Name="写真に合成">
+            <TextBlock Text="写真に合成" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </RadioButton>
+        </UniformGrid>
+        <TextBlock Style="{StaticResource Note}" x:Name="Privacy" Margin="0,8,0,16" TextWrapping="Wrap" />
+        <TextBlock Style="{StaticResource Field}" Text="形式" Margin="0,0,0,8" />
+        <UniformGrid Rows="1" Columns="2" Margin="-4,0">
+          <RadioButton Style="{StaticResource Tile}" x:Name="Still" Checked="Changed" Margin="4,0" Height="68"
+                       AutomationProperties.AutomationId="Png" AutomationProperties.Name="静止画 PNG">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+              <TextBlock Text="静止画 PNG" HorizontalAlignment="Center" FontWeight="SemiBold" />
+              <TextBlock Text="1920 × 1080" HorizontalAlignment="Center" FontSize="12" Margin="0,3,0,0" />
+            </StackPanel>
+          </RadioButton>
+          <RadioButton Style="{StaticResource Tile}" x:Name="Motion" Checked="Changed" Margin="4,0" Height="68"
+                       AutomationProperties.AutomationId="Apng" AutomationProperties.Name="アニメーション APNG">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+              <TextBlock Text="アニメーション APNG" HorizontalAlignment="Center" FontWeight="SemiBold" />
+              <TextBlock Text="960 × 540   ·   24 fps" HorizontalAlignment="Center" FontSize="12" Margin="0,3,0,0" />
+            </StackPanel>
+          </RadioButton>
+        </UniformGrid>
+        <Grid x:Name="Timeline" Margin="0,16,0,0">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <TextBlock Style="{StaticResource Field}" Text="切り取る瞬間" />
+          <TextBlock x:Name="Timestamp" Style="{StaticResource Field}" Foreground="{StaticResource Purple}" HorizontalAlignment="Right" />
+          <Slider Grid.Row="1" x:Name="Position" AutomationProperties.Name="切り取る位置（ミリ秒）" AutomationProperties.AutomationId="Position"
+                  Minimum="0" SmallChange="10" LargeChange="100" TickFrequency="10" Margin="0,4,0,0" />
+        </Grid>
+        <TextBlock Style="{StaticResource Note}" x:Name="Hint" TextWrapping="Wrap" Margin="0,12,0,2" />
+      </StackPanel>
+    </ScrollViewer>
+    <StackPanel Grid.Row="2" Margin="0,14,0,0">
+      <TextBlock x:Name="Issue" Foreground="{StaticResource Danger}" TextWrapping="Wrap" Margin="0,0,0,9"
+                 Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+      <ProgressBar x:Name="Progress" Height="4" Margin="0,0,0,10" Foreground="{StaticResource Purple}"
+                   Visibility="Collapsed" AutomationProperties.Name="書き出しの進捗" />
+      <Button x:Name="Save" IsDefault="True" Click="SaveClicked" AutomationProperties.AutomationId="SaveSticker"
+              Style="{StaticResource Primary}" Content="保存先を選択" />
+    </StackPanel>
+  </Grid>
+</Window>

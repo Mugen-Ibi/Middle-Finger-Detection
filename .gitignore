@@ -1,3 +1,12 @@
+**/bin/
+**/obj/
+artifacts/
+TestResults/
+.vs/
+*.user
+*.suo
+
+# Old beta workspaces may still contain local tools and build outputs.
 __pycache__/
 *.py[cod]
 .venv/

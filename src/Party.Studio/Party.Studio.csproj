@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>MiddleFingerDetection</AssemblyName>
+    <RootNamespace>Party.Studio</RootNamespace>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <SatelliteResourceLanguages>ja;en</SatelliteResourceLanguages>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+    <ApplicationIcon>Art/Studio.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Party.Vision/Party.Vision.csproj" />
+    <PackageReference Include="System.IO.Hashing" Version="10.0.16" />
+    <Resource Include="Art/**/*.png" />
+    <Resource Include="Fonts/**/*.ttf" />
+    <InternalsVisibleTo Include="Party.Tests" />
+    <EmbeddedResource Condition="'$(NoticesPath)' != ''" Include="$(NoticesPath)" LogicalName="Party.Notices" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(VCRedistRoot)' != ''">
+    <Content Include="$(VCRedistRoot)/msvcp140.dll;$(VCRedistRoot)/msvcp140_1.dll;$(VCRedistRoot)/vcruntime140.dll;$(VCRedistRoot)/vcruntime140_1.dll"
+             Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

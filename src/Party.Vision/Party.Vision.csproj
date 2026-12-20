@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Party.Core/Party.Core.csproj" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <EmbeddedResource Include="Models/*.onnx" />
+  </ItemGroup>
+</Project>

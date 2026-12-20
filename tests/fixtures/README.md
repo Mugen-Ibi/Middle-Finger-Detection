@@ -1,16 +1,17 @@
-# Public test fixtures
+# テスト用素材の出典
 
-`right_hands.jpg` is a public MediaPipe test asset. It is not captured from an application user's camera and is not bundled in the executable.
+公開された JPEG を改変せずにテストに使っています。大会場での実測や一般の利用者の映像は含みません。アプリには同梱しません。[ファイルごとの URL と SHA-256](../../datasets/gestures/manifest.json) を参照してください。
 
-- Source: https://storage.googleapis.com/mediapipe-assets/right_hands.jpg
-- Project: https://github.com/google-ai-edge/mediapipe
-- SHA-256: `4b5134daa4cb60465535239535f9f74c2842aba3aa5fd30bf04ef5678f93d87f`
-- Purpose: verify that the actual hand-landmark model finds two hands and does not classify open palms as a raised middle finger.
+| ファイル | 著作者・出典 | 条件 |
+| --- | --- | --- |
+| [middle_back.jpg](middle_back.jpg) | TexasDex, [Middle finger.JPG](https://commons.wikimedia.org/wiki/File:Middle_finger.JPG), 2004 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [middle_close.jpg](middle_close.jpg) | Nathan Spratt (Shmithers), [Thefinger.jpg](https://commons.wikimedia.org/wiki/File:Thefinger.jpg), 2007 | 著作者がパブリックドメインに提供 |
+| [middle_palm.jpg](middle_palm.jpg) | Gabrie, [Middle finger2.jpg](https://commons.wikimedia.org/wiki/File:Middle_finger2.jpg), 2012 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [rock.jpg](rock.jpg) | Morfeo753951, [Signofthehorns.jpg](https://commons.wikimedia.org/wiki/File:Signofthehorns.jpg), 2008 | 著作者がパブリックドメインに提供 |
+| `fist.jpg`、`pointing_up.jpg`、`right_hands.jpg`、`thumb_up.jpg`、`victory.jpg` | The MediaPipe Authors, [MediaPipe](https://github.com/google-ai-edge/mediapipe) | [Apache License 2.0](MEDIAPIPE_LICENSE.txt) |
 
-See [third-party notices](../../THIRD_PARTY_NOTICES.md). Do not replace this fixture with personal camera images. New fixtures must be synthetic or have a documented public source and an appropriate redistribution basis.
+アプリの MIT ライセンスは第三者の写真には適用されません。写真を再利用するときは各画像の条件を確認してください。テスト中に作る回転、合成、反転、露出変更はメモリ上で行います。ローカルに描画確認用の画像を書き出す場合も、写真を含む画像の扱いは同じです。
 
-`background.webm` is a synthetic, silent VP8 video created for this project and covered by the repository's MIT License. It contains 12 frames at 10 fps, each 96 × 64 pixels: a solid blue background with a rectangle alternating between orange and green. It was encoded with OpenCV's FFmpeg backend. It contains no camera footage or user files and is not bundled in the executable. Tests use it to verify local video loading, looping, gesture-controlled visibility and playback cleanup; no encoder is needed to run the tests.
+## 動画
 
-## Gesture evaluation fixtures
-
-`thumb_up.jpg`, `fist.jpg`, `victory.jpg`, and `pointing_up.jpg` are additional public MediaPipe test assets (Apache-2.0). Sources and SHA-256 checksums for all five hand images are recorded in [the dataset manifest](../../datasets/gestures/manifest.json). Derived landmark samples retain that attribution. See [evaluation methodology and limitations](../../datasets/gestures/README.md). The images and datasets are excluded from executable builds; no user camera recordings are used.
+[portrait.mp4](portrait.mp4) と [rotation.mp4](rotation.mp4) はこのプロジェクト用に FFmpeg のカラー生成フィルターと libx264 で作った 3 秒の無音動画です。MIT ライセンスが適用されます。上半分が赤、下半分が緑で、左上が黄色になるように構成しています。一方は 360 × 640 の縦映像、もう一方は 640 × 360 の横映像に 90 度の表示回転を指定しています。映像の再生・試験には Windows のコーデックを使います。
