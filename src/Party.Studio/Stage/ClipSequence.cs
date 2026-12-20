@@ -1,3 +1,6 @@
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Party.Core;
 using Party.Studio.Capture;
 
@@ -11,7 +14,7 @@ internal sealed class ClipSequence(StudioProfile profile)
     public const int Height = 540;
     public const int MaxSeconds = 5;
 
-    private sealed record Shot(Photo Picture, Fingers Fingers, FingerStyle Style, Cue? Cue);
+    private sealed record Shot(BitmapSource Picture, Fingers Fingers, FingerStyle Style, Cue? Cue);
 
     private readonly List<Shot> shots = [];
     private readonly FingerTracking tracking = new();
@@ -27,12 +30,12 @@ internal sealed class ClipSequence(StudioProfile profile)
     public static TimeSpan Time(int index) => TimeSpan.FromTicks((long)index * TimeSpan.TicksPerSecond / FrameRate);
     private static long Millis(int index) => (long)Math.Round(index * 1000d / FrameRate);
 
-    public void Append(Photo picture, HandFrame hands)
+    public void Append(BitmapSource picture, HandFrame hands)
     {
         if (Count >= MaxSeconds * FrameRate)
             throw new InvalidOperationException("Clip length limit exceeded.");
         long now = Millis(Count);
-        tracking.Update(hands, new Viewport(picture.Image.PixelWidth, picture.Image.PixelHeight, false), now);
+        tracking.Update(hands, new Viewport(picture.PixelWidth, picture.PixelHeight, false), now);
         var tips = tracking.Visible;
         var style = tips.Pose != Gesture.None && profile.Reactions[tips.Pose].Enabled
             ? profile.Reactions[tips.Pose].Finger : FingerStyle.None;
@@ -52,12 +55,12 @@ internal sealed class ClipSequence(StudioProfile profile)
         shots.Add(new(picture, tips, style, live));
     }
 
-    public StageScene At(int index, bool includeFootage, bool reducedMotion = false)
+    public StageScene At(int index, ClipBuffer? footage, bool reducedMotion = false)
     {
         var frame = shots[index];
         var scene = new StageScene
         {
-            Photo = includeFootage ? frame.Picture : null,
+            Photo = footage?.Read(frame.Picture),
             Now = Millis(index),
             Fingers = frame.Fingers,
             TipStyle = frame.Style,
@@ -68,5 +71,35 @@ internal sealed class ClipSequence(StudioProfile profile)
             for (int i = Math.Max(0, index - 6); i <= index; i++)
                 scene.Trail.Record(shots[i].Fingers, shots[i].Style, Millis(i));
         return scene;
+    }
+}
+
+/// <summary>One mutable surface per renderer. A scene borrows it until the next seek.</summary>
+internal sealed class ClipBuffer
+{
+    private Photo? picture;
+
+    public Photo Read(BitmapSource source)
+    {
+        int width = source.PixelWidth;
+        int height = source.PixelHeight;
+        if (picture?.Image is not WriteableBitmap bitmap || bitmap.PixelWidth != width || bitmap.PixelHeight != height)
+        {
+            bitmap = new WriteableBitmap(width, height, 96, 96, PixelFormats.Bgr32, null);
+            picture = new Photo(bitmap, default, Gesture.None);
+        }
+        var rect = new Int32Rect(0, 0, width, height);
+        bitmap.Lock();
+        try
+        {
+            int stride = bitmap.BackBufferStride;
+            source.CopyPixels(rect, bitmap.BackBuffer, stride * height, stride);
+            bitmap.AddDirtyRect(rect);
+        }
+        finally
+        {
+            bitmap.Unlock();
+        }
+        return picture;
     }
 }

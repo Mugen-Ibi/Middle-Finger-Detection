@@ -13,7 +13,7 @@ public sealed class ClipTests
 {
     public required TestContext TestContext { get; set; }
 
-    private static Photo Picture(bool pair)
+    private static BitmapSource Picture(bool pair)
     {
         const int width = ClipSequence.Width;
         const int height = ClipSequence.Height;
@@ -27,7 +27,7 @@ public sealed class ClipTests
             }
         var image = BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgr32, null, pixels, width * 4);
         image.Freeze();
-        return new Photo(image, default, Gesture.None);
+        return image;
     }
 
     internal static ClipSequence Input()
@@ -38,6 +38,47 @@ public sealed class ClipTests
         for (int i = 0; i < 2 * ClipSequence.FrameRate; i++)
             raw.Append(i < ClipSequence.FrameRate ? single : pair, default);
         return raw;
+    }
+
+    [STATestMethod]
+    public void SeekingReusesTheSurfaceAndUpdatesThePortraitMatteWithoutChangingAnotherViewer()
+    {
+        static BitmapSource Solid(int color)
+        {
+            var pixels = Enumerable.Repeat(color, 48 * 64).ToArray();
+            var image = BitmapSource.Create(48, 64, 96, 96, PixelFormats.Bgr32, null, pixels, 48 * 4);
+            image.Freeze();
+            return image;
+        }
+
+        var clip = new ClipSequence(new StudioProfile());
+        clip.Append(Solid(0xFF0000), default);
+        clip.Append(Solid(0x0000FF), default);
+        var player = new ClipBuffer();
+        var encoder = new ClipBuffer();
+        var canvas = new RenderTargetBitmap(320, 180, 24, 24, PixelFormats.Pbgra32);
+        void Check(StageScene scene, bool red)
+        {
+            ExportWorker.Render(canvas, scene, DisplayMode.Studio);
+            var pixel = new byte[4];
+            // First read the matte in the side margin, then the frame itself.
+            foreach (int x in new[] { 20, 160 })
+            {
+                canvas.CopyPixels(new Int32Rect(x, 90, 1, 1), pixel, 4, 0);
+                Assert.IsGreaterThan(90, red ? pixel[2] - pixel[0] : pixel[0] - pixel[2]);
+            }
+        }
+
+        var initial = clip.At(0, player);
+        var independent = clip.At(0, encoder);
+        Check(initial, true);
+        var next = clip.At(1, player);
+        Assert.AreSame(initial.Photo, next.Photo);
+        Assert.AreNotSame(next.Photo, independent.Photo);
+        Check(next, false);
+        Check(independent, true);
+        Check(clip.At(0, player), true);
+        Assert.IsNull(clip.At(0, null).Photo);
     }
 
     [TestMethod]
@@ -81,6 +122,12 @@ public sealed class ClipTests
                 TestContext.CancellationToken);
             Assert.AreEqual(0, take.Events);
             Assert.IsFalse(take.HasEffects);
+            var buffer = new ClipBuffer();
+            var first = take.At(0, buffer).Photo;
+            Assert.IsNotNull(first?.Matte);
+            Assert.AreSame(first, take.At(23, buffer).Photo);
+            first.Image.CopyPixels(new Int32Rect(140, 70, 1, 1), color, 4, 0);
+            Assert.IsTrue(color[0] < 20 && color[1] < 20 && color[2] > 235);
             await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() => clip.AnalyzeAsync(TimeSpan.FromSeconds(2.5),
                 24, new StudioProfile(), new Progress<int>(), TestContext.CancellationToken));
         }
@@ -145,10 +192,11 @@ public sealed class ClipTests
             Assert.AreEqual(48, show.Count);
             Assert.IsTrue(show.HasEffects);
             Assert.AreEqual(2, show.Events);
-            Assert.AreEqual(Gesture.Middle, show.At(20, true).Live?.Pose);
-            Assert.AreEqual(Gesture.DoubleMiddle, show.At(44, true).Live?.Pose);
-            Assert.IsNull(show.At(44, false).Photo);
-            Assert.IsNull(show.At(44, true).Camera);
+            var previewBuffer = new ClipBuffer();
+            Assert.AreEqual(Gesture.Middle, show.At(20, previewBuffer).Live?.Pose);
+            Assert.AreEqual(Gesture.DoubleMiddle, show.At(44, previewBuffer).Live?.Pose);
+            Assert.IsNull(show.At(44, null).Photo);
+            Assert.IsNull(show.At(44, previewBuffer).Camera);
             await ClipExport.SaveAsync(show, effect, false, progress, stop.Token);
             var playback = await ClipSource.OpenAsync(effect, stop.Token);
             Assert.AreEqual(2d, playback.Duration.TotalSeconds, 0.05);

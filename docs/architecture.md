@@ -41,7 +41,7 @@ Windows 専用の WPF を選んだ理由は、カメラと複数ウィンドウ�
 
 ### 短い動画
 
-[ClipSource](../src/Party.Studio/Capture/ClipSource.cs) はローカルの MP4 を開き、Windows の [MediaComposition.GetThumbnailsAsync](https://learn.microsoft.com/en-us/uwp/api/windows.media.editing.mediacomposition.getthumbnailsasync) で選択区間のフレームを 8 枚ずつ取得します。表示方向を反映した縦横比を保ち、960 × 540 の内側に収めます。1 区間は最大 5 秒 × 24 fps です。この上限なら、シークと再生のために保持する縮小フレームは最大約 237 MiB に収まります。デコーダーや描画バッファ、モデルのメモリは別に必要です。
+[ClipSource](../src/Party.Studio/Capture/ClipSource.cs) はローカルの MP4 を開き、Windows の [MediaComposition.GetThumbnailsAsync](https://learn.microsoft.com/en-us/uwp/api/windows.media.editing.mediacomposition.getthumbnailsasync) で選択区間のフレームを 8 枚ずつ取得します。表示方向を反映した縦横比を保ち、960 × 540 の内側に収めます。1 区間は最大 5 秒 × 24 fps です。推論用の画素は 1 枚分を使い回し、シーク用に圧縮された縮小画像を保持します。プレビューと MP4 保存はそれぞれ専用の `WriteableBitmap` に必要なフレームを展開し、透過 APNG では展開しません。
 
 [ClipSequence](../src/Party.Studio/Stage/ClipSequence.cs) はカメラと同じ分類器、保持判定、追従処理を使い、時刻を動画内のフレーム番号から決めます。任意のフレームへ移動したときに直前の軌跡も再現します。[ClipExport](../src/Party.Studio/Stage/ClipExport.cs) は透明な APNG には座標と演出だけを渡します。MP4 を選んだ場合は合成したフレームを Windows の [MediaStreamSource と MediaTranscoder](https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture-video) に送り、無音の H.264 に変換します。UI との間でカメラのバッファは共有しません。
 

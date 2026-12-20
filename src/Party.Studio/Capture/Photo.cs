@@ -20,7 +20,8 @@ internal sealed record Photo(BitmapSource Image, HandFrame Hands, Gesture Pose, 
     {
         var colors = new TransformedBitmap(image, new ScaleTransform(9d / image.PixelWidth, 6d / image.PixelHeight));
         var brush = new ImageBrush(colors) { Opacity = 0.6 };
-        brush.Freeze();
+        if (image.IsFrozen)
+            brush.Freeze();
         return brush;
     }
 

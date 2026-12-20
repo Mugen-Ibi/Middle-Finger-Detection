@@ -22,11 +22,12 @@ internal static class ClipExport
         CancellationToken token) => ExportWorker.RunAsync(async () =>
     {
         var surface = new RenderTargetBitmap(Width, Height, 72, 72, PixelFormats.Pbgra32);
+        var footage = transparent ? null : new ClipBuffer();
 
         void Draw(int index)
         {
             token.ThrowIfCancellationRequested();
-            ExportWorker.Render(surface, clip.At(index, !transparent), transparent ? DisplayMode.Transparent : DisplayMode.Studio);
+            ExportWorker.Render(surface, clip.At(index, footage), transparent ? DisplayMode.Transparent : DisplayMode.Studio);
         }
 
         if (transparent)

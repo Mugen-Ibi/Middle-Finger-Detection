@@ -18,6 +18,7 @@ internal partial class ClipWindow : Window
     private readonly string file;
     private readonly StudioProfile profile;
     private readonly bool reducedMotion;
+    private readonly ClipBuffer footage = new();
     private readonly Func<SaveFileDialog, bool> chooseFile;
     private readonly DispatcherTimer scrub = new() { Interval = TimeSpan.FromMilliseconds(220) };
     private readonly DispatcherTimer player = new() { Interval = TimeSpan.FromMilliseconds(20) };
@@ -175,7 +176,7 @@ internal partial class ClipWindow : Window
     {
         if (clip is null)
             return;
-        var scene = clip.At(index, true, reducedMotion);
+        var scene = clip.At(index, footage, reducedMotion);
         Preview.Scene = scene;
         Preview.InvalidateVisual();
         Badge.Text = (scene.Live?.Pose ?? scene.Fingers.Pose).Name();
