@@ -18,7 +18,9 @@ internal partial class ExportWindow : Window
     private readonly Reaction reaction;
     private readonly bool reducedMotion;
     private readonly Photo? photo;
-    private readonly Fingers tips;
+    private readonly Fingers initial;
+    private Fingers tips;
+    private bool adjusted;
     private readonly Func<SaveFileDialog, bool> chooseFile;
     private readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromMilliseconds(1000d / 24) };
     private CancellationTokenSource? saving;
@@ -39,8 +41,11 @@ internal partial class ExportWindow : Window
             Title = "演出の保存";
             Composite.Visibility = Visibility.Visible;
             Layers.Columns = 3;
-            if (pose == photo.Pose)
-                tips = new StageScene { Photo = photo }.PhotoTips;
+        }
+        if (pose is Gesture.Middle or Gesture.DoubleMiddle && reaction.Finger != FingerStyle.None)
+        {
+            var detected = photo?.Pose == pose ? new StageScene { Photo = photo }.PhotoTips : default;
+            tips = initial = detected.Left.HasValue ? detected : Fingers.Centered(pose, photo);
         }
         Position.Maximum = reaction.DurationMs - 10;
         Position.Value = new Sticker(pose, reaction).PosterMs;
@@ -78,11 +83,14 @@ internal partial class ExportWindow : Window
         start = CameraSession.Now;
         clock.IsEnabled = animate && !reducedMotion;
         Preview.InvalidateVisual();
+        bool canAdjust = design.Anchors.Left.HasValue;
+        Adjust.Visibility = canAdjust ? Visibility.Visible : Visibility.Collapsed;
         Privacy.Text = includesPhoto
-            ? "読み込んだ写真を含めて保存します。元の写真は残ります。"
-            : design.Anchors.Left.HasValue
-                ? "写真の指先に合わせた演出だけを保存します。写真は含まれません。"
+            ? "写真を含めて保存します。元の写真は残ります。"
+            : canAdjust ? "演出だけを透明な背景に保存します。写真は含まれません。"
                 : "市松模様の部分は透明になります。カメラ映像や写真は含まれません。";
+        if (canAdjust && !adjusted && photo is not null && pose != photo.Pose)
+            Privacy.Text += " 指先は仮の位置です。";
         Privacy.Foreground = (Brush)FindResource(includesPhoto ? "Danger" : "Muted");
         Save.Content = includesPhoto ? "写真を含めて保存先を選択" : "保存先を選択";
         Timeline.Visibility = animate ? Visibility.Collapsed : Visibility.Visible;
@@ -91,6 +99,20 @@ internal partial class ExportWindow : Window
         Hint.Text = $"約 {reaction.DurationMs / 1000d:0.##} 秒でループします。" +
             (reducedMotion ? "プレビューは静止画です。" : "対応アプリで再生できます。") +
             (includesPhoto ? " 写真付きの APNG は容量が大きくなる場合があります。" : "");
+    }
+
+    private void AdjustClicked(object sender, RoutedEventArgs e)
+    {
+        if (!Design.Anchors.Left.HasValue || saving is not null)
+            return;
+        clock.Stop();
+        var editor = new AnchorWindow(tips, initial, reaction.Finger, photo) { Owner = this };
+        if (editor.ShowDialog() == true)
+        {
+            tips = editor.Result;
+            adjusted = tips != initial;
+        }
+        Changed(sender, e);
     }
 
     private void Cancel(object sender, RoutedEventArgs e) => Close();

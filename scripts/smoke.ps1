@@ -166,6 +166,10 @@ try {
         throw 'Image export must default to a transparent sticker.'
     }
     Select-StudioOption $photoDialog 'OverlayOnly'
+    Invoke-StudioControl $photoDialog 'AdjustTips'
+    $alignment = Get-StudioWindow '指先を調整'
+    Select-StudioOption $alignment 'Anchor2'
+    Invoke-StudioControl $alignment 'ApplyAnchors'
     Select-StudioOption $photoDialog 'Composite'
     $position = (Get-StudioControl $photoDialog 'Position').GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern)
     $position.SetValue(480)
@@ -173,7 +177,7 @@ try {
     Select-StudioOption $photoDialog 'Apng'
     Invoke-StudioControl $photoDialog 'DismissExport'
     Invoke-StudioControl $main 'PhotoClose'
-    Write-Host 'EXIF-rotated middle finger, transparent overlay, opt-in photo and frame selection passed.'
+    Write-Host 'EXIF-rotated middle finger, fingertip adjustment, transparent overlay, opt-in photo and frame selection passed.'
     Test-StudioRuntime
     foreach ($pose in 'Like', 'Peace', 'Rock', 'Dislike', 'Middle', 'DoubleMiddle') {
         Select-StudioOption $main "Pad$pose"

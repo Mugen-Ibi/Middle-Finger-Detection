@@ -75,6 +75,24 @@ public sealed class StickerTests
             Assert.IsGreaterThan(750000, transparent);
             Assert.IsGreaterThan(200, changed);
             Assert.IsFalse(clear.AsSpan().SequenceEqual(otherTime));
+
+            // Manually moving a flame on a recognized photo must override the detected position.
+            var moved = overlay with
+            {
+                Backdrop = photo,
+                Anchors = new Fingers(new Finger(new(310, 400), new(310, 245))),
+            };
+            byte[] withFire = await Render(moved);
+            byte[] withoutFire = await Render(moved with { Reaction = moved.Reaction with { Finger = FingerStyle.None } });
+            int local = 0;
+            for (int y = 165; y < 430; y++)
+                for (int x = 350; x < 580; x++)
+                {
+                    int offset = (y * 1920 + x) * 4;
+                    if (!withFire.AsSpan(offset, 4).SequenceEqual(withoutFire.AsSpan(offset, 4)))
+                        local++;
+                }
+            Assert.IsGreaterThan(3000, local);
         }
         finally
         {

@@ -1,0 +1,62 @@
+<Window x:Class="Party.Studio.AnchorWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:s="clr-namespace:Party.Studio.Stage" xmlns:c="clr-namespace:Party.Studio.Controls"
+        Title="指先を調整" Width="842" Height="656" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" ResizeMode="NoResize" FontFamily="Segoe UI Variable Text, Yu Gothic UI, Meiryo UI"
+        FontSize="14" Foreground="#201F2D" UseLayoutRounding="True" PreviewKeyDown="OnShortcut">
+  <Window.Resources>
+    <ResourceDictionary Source="Controls/Theme.xaml" />
+  </Window.Resources>
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome CaptionHeight="60" ResizeBorderThickness="0" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
+  </shell:WindowChrome.WindowChrome>
+  <Grid Margin="24,14,24,20" Background="White">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,11">
+      <Button Style="{StaticResource Plain}" DockPanel.Dock="Right" Margin="6,0,-7,0" IsCancel="True"
+              AutomationProperties.Name="キャンセル" AutomationProperties.AutomationId="DismissAlignment"
+              shell:WindowChrome.IsHitTestVisibleInChrome="True">
+        <c:Icon Kind="Close" Width="18" Height="18" />
+      </Button>
+      <CheckBox x:Name="Effects" DockPanel.Dock="Right" Style="{StaticResource Switch}" Content="演出を表示"
+                IsChecked="True" AutomationProperties.AutomationId="PreviewFingerEffect"
+                shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+      <c:Icon Kind="Joints" Width="22" Height="22" Margin="0,0,10,0" Foreground="{StaticResource Purple}" />
+      <TextBlock Style="{StaticResource Title}" FontSize="20" Text="指先を調整" />
+    </DockPanel>
+    <c:PreviewBox Grid.Row="1">
+      <Viewbox Stretch="Uniform">
+        <Grid Width="1280" Height="720" Background="#242035">
+          <s:StageSurface x:Name="Preview" />
+          <c:AnchorGuide x:Name="Guide" Cursor="Cross" MouseLeftButtonDown="BeginMove"
+                         MouseMove="Drag" MouseLeftButtonUp="EndMove" />
+        </Grid>
+      </Viewbox>
+    </c:PreviewBox>
+    <DockPanel Grid.Row="2" Margin="0,13,0,9">
+      <Button Name="Reset" DockPanel.Dock="Right" Height="38" Padding="12,0" Click="Restore"
+              AutomationProperties.Name="位置を戻す" AutomationProperties.AutomationId="ResetAnchors">
+        <StackPanel Orientation="Horizontal">
+          <c:Icon Kind="Reset" Margin="0,0,7,0" Width="15" Height="15" />
+          <TextBlock Text="位置を戻す" />
+        </StackPanel>
+      </Button>
+      <StackPanel Name="Choices" Orientation="Horizontal" Margin="-4,0,0,0" />
+    </DockPanel>
+    <TextBlock Grid.Row="3" Style="{StaticResource Note}" TextWrapping="Wrap"
+               Text="丸を指先、四角を付け根にドラッグ。数字キーで点を選び、矢印キーで微調整できます。" />
+    <DockPanel Grid.Row="4" Margin="0,14,0,0">
+      <Button Name="Apply" DockPanel.Dock="Right" Content="位置を適用" Style="{StaticResource Primary}"
+              IsDefault="True" Click="Accept" MinWidth="136" AutomationProperties.AutomationId="ApplyAnchors" />
+      <Button DockPanel.Dock="Right" Content="キャンセル" Margin="0,0,10,0" IsCancel="True" />
+      <TextBlock Style="{StaticResource Note}" Text="ガイドは保存されません。" />
+    </DockPanel>
+  </Grid>
+</Window>

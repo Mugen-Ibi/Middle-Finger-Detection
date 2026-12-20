@@ -78,7 +78,7 @@
           <TextBlock x:Name="HoldHelp" Style="{StaticResource Note}" TextWrapping="Wrap" LineHeight="21" Margin="0,5,0,17" />
           <TextBlock Style="{StaticResource Field}" Text="3　中指で遊ぶ" />
           <TextBlock Style="{StaticResource Note}" TextWrapping="Wrap" LineHeight="21" Margin="0,5,0,17"
-                     Text="片手を保ったまま、もう片方の中指を立てると両手の演出に切り替わります。黒帯は装飾です。速い動きや認識漏れで指が見える場合があります。" />
+                     Text="片手を保ったまま、もう片方の中指を立てると両手の演出に切り替わります。写真では保存画面の「指先を調整」で位置を直せます。黒帯は装飾です。指が見える場合があります。" />
           <TextBlock Style="{StaticResource Field}" Text="キーボード操作" />
           <TextBlock Style="{StaticResource Note}" TextWrapping="Wrap" LineHeight="22" Margin="0,5,0,14"
                      Text="1 ～ 6　演出を再生（出力にも反映）&#x0a;Ctrl + Enter　手元だけで演出を試す&#x0a;P　認識を一時停止・再開&#x0a;F11　プレビューを拡大・縮小&#x0a;Esc　編集・拡大を終了、または再生中の演出を消去" />

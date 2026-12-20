@@ -283,6 +283,7 @@ public sealed class WindowTests
             Assert.IsNull(dialog.Design.Backdrop);
             Assert.IsNull(dialog.Design.Anchors.Left);
             Assert.IsTrue(dialog.Design.IncludeHand);
+            Assert.IsFalse(dialog.Adjust.IsVisible);
             dialog.Position.Value = 480;
             Assert.AreEqual(480, dialog.Preview.Scene?.Now);
             dialog.Overlay.IsChecked = true;
@@ -290,6 +291,7 @@ public sealed class WindowTests
             Assert.IsNull(dialog.Design.Backdrop);
             Assert.IsNotNull(dialog.Design.Anchors.Left);
             Assert.IsFalse(dialog.Design.IncludeHand);
+            Assert.IsTrue(dialog.Adjust.IsVisible);
             Assert.AreEqual(480, dialog.Design.PosterMs);
             Idle();
             Take((FrameworkElement)dialog.Content, "Dialog-Overlay");
@@ -305,6 +307,99 @@ public sealed class WindowTests
             Assert.IsNull(dialog.Preview.Scene?.Photo);
             Assert.IsNull(dialog.Design.Anchors.Left);
             Assert.AreEqual(DisplayMode.Transparent, dialog.Preview.Mode);
+        }
+        finally
+        {
+            dialog.Close();
+        }
+    }
+
+    [STATestMethod]
+    public void PlaceTwoFingertipsOnAnUnrecognizedPhotoAndKeepTheOverlayPrivate()
+    {
+        var pose = Gesture.DoubleMiddle;
+        var sample = Fingers.Sample(pose);
+        var photo = new Photo(Art.Sample(pose), default, Gesture.None);
+        var dialog = new ExportWindow(pose, Reaction.Default(pose), false, photo);
+        try
+        {
+            Offscreen(dialog);
+            dialog.Overlay.IsChecked = true;
+            Assert.IsTrue(dialog.Adjust.IsVisible);
+            Assert.Contains("仮の位置", dialog.Privacy.Text);
+            var initial = dialog.Design.Anchors;
+            Assert.AreEqual(Gesture.DoubleMiddle, initial.Pose);
+            void Edit(bool accept)
+            {
+                dialog.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+                {
+                    var editor = dialog.OwnedWindows.OfType<AnchorWindow>().Single();
+                    try
+                    {
+                        if (!accept)
+                        {
+                            editor.Reset.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                            Assert.AreEqual(initial, editor.Result);
+                            editor.Close();
+                            return;
+                        }
+                        Assert.AreSame(photo, editor.Preview.Scene!.Photo);
+                        Assert.AreEqual(4, editor.Choices.Children.Count);
+                        editor.Pick(initial.Right!.Value.Tip);
+                        Assert.AreEqual(2, editor.Guide.SelectedIndex);
+                        editor.Place(new Point(-20, 750));
+                        Assert.AreEqual(new Point(0, 720), editor.Result.Right!.Value.Tip);
+                        var points = new[] { sample.Left!.Value.Tip, sample.Left.Value.Base,
+                            sample.Right!.Value.Tip, sample.Right.Value.Base };
+                        for (int i = 0; i < points.Length; i++)
+                        {
+                            ((RadioButton)editor.Choices.Children[i]).IsChecked = true;
+                            editor.Place(points[i]);
+                        }
+                        foreach (var key in new[] { Key.D1, Key.Right, Key.Left })
+                        {
+                            var press = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(editor), 0, key)
+                            {
+                                RoutedEvent = Keyboard.PreviewKeyDownEvent,
+                            };
+                            editor.RaiseEvent(press);
+                            Assert.IsTrue(press.Handled);
+                            if (key == Key.Right)
+                                Assert.AreEqual(points[0].X + 1, editor.Result.Left!.Value.Tip.X);
+                        }
+                        Assert.AreEqual(sample, editor.Result);
+                        Idle();
+                        Take((FrameworkElement)editor.Content, "Dialog-Align");
+                        editor.Width = 632;
+                        editor.Height = 430;
+                        Idle();
+                        Assert.IsGreaterThan(110d, editor.Preview.TranslatePoint(new Point(0, 720), editor).Y -
+                            editor.Preview.TranslatePoint(new Point(), editor).Y);
+                        Take((FrameworkElement)editor.Content, "Dialog-AlignCompact");
+                        editor.Apply.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    }
+                    finally
+                    {
+                        if (editor.IsVisible)
+                            editor.Close();
+                    }
+                });
+                dialog.Adjust.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }
+            Edit(true);
+            Assert.AreEqual(sample, dialog.Design.Anchors);
+            Assert.IsNull(dialog.Design.Backdrop);
+            Assert.IsNull(dialog.Preview.Scene!.Photo);
+            Assert.DoesNotContain("仮の位置", dialog.Privacy.Text);
+            Edit(false);
+            Assert.AreEqual(sample, dialog.Design.Anchors);
+            dialog.Composite.IsChecked = true;
+            Assert.AreEqual(sample, dialog.Preview.Scene!.Fingers);
+            Assert.AreSame(photo, dialog.Design.Backdrop);
+            dialog.IncludeHand.IsChecked = true;
+            Assert.IsFalse(dialog.Adjust.IsVisible);
+            Assert.IsNull(dialog.Design.Backdrop);
+            Assert.IsNull(dialog.Design.Anchors.Left);
         }
         finally
         {

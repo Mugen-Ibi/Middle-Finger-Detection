@@ -33,13 +33,15 @@ jobs:
       - name: Check formatting
         run: dotnet format MiddleFingerDetection.slnx --no-restore --verify-no-changes
       - name: Run unit, WPF, vision and animation tests without a webcam
-        run: dotnet test -c Release --no-build --filter "TestCategory!=Hardware" --logger "console;verbosity=normal"
+        run: |
+          $env:MFD_RENDER_DIR = Join-Path $PWD 'artifacts/screens'
+          dotnet test -c Release --no-build --filter "TestCategory!=Hardware" --logger "console;verbosity=normal"
       - name: Publish Windows x64
         run: ./scripts/publish.ps1
       - name: Check release files
         run: ./scripts/verify-release.ps1
-      - name: Exercise the packaged executable
-        run: pwsh -NoProfile -STA -File ./scripts/smoke.ps1
+      - name: Exercise the packaged executable with a photo and a generated MP4
+        run: pwsh -NoProfile -STA -File ./scripts/smoke.ps1 -Clip
       - name: Verify unchanged lock files
         run: git diff --exit-code -- '**/packages.lock.json'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

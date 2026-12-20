@@ -131,7 +131,8 @@ internal sealed class StageSurface : FrameworkElement
                 DrawHand(dc, picture.Hands.First, viewport);
                 DrawHand(dc, picture.Hands.Second, viewport);
             }
-            if (cue?.Pose == picture.Pose)
+            // An export can supply hand-adjusted anchors. The studio uses the detected ones.
+            if (!tips.Left.HasValue && cue?.Pose == picture.Pose)
             {
                 tips = scene.PhotoTips;
                 style = cue.Settings.Finger;

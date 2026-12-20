@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Windows;
 using Party.Core;
+using Party.Studio.Capture;
 
 namespace Party.Studio.Stage;
 
@@ -48,6 +49,20 @@ internal readonly record struct Finger(Point Base, Point Tip)
 internal readonly record struct Fingers(Finger? Left, Finger? Right = null)
 {
     public Gesture Pose => Left is null ? Gesture.None : Right is null ? Gesture.Middle : Gesture.DoubleMiddle;
+
+    // Starting positions for editing a transparent overlay or a photo without a matching pose.
+    public static Fingers Centered(Gesture pose, Photo? photo)
+    {
+        var bounds = photo is null ? new Rect(0, 0, 1280, 720)
+            : new Viewport(photo.Image.PixelWidth, photo.Image.PixelHeight, false).Bounds;
+        Finger At(double fraction)
+        {
+            double x = bounds.X + bounds.Width * fraction;
+            double y = bounds.Y + bounds.Height * 0.34;
+            return new Finger(new(x, y + Math.Clamp(bounds.Height * 0.22, 65, 160)), new(x, y));
+        }
+        return pose == Gesture.DoubleMiddle ? new(At(0.31), At(0.69)) : new(At(0.5));
+    }
 
     public static Fingers Sample(Gesture pose) => pose switch
     {

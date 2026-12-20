@@ -73,7 +73,7 @@ finally {
 
 ## リリース
 
-[Windows standalone](../.github/workflows/build-windows.yml) はプルリクエスト、main への push、手動実行で検査します。自動公開はしません。実機カメラは CI の対象外です。
+[Windows standalone](../.github/workflows/build-windows.yml) はプルリクエスト、main への push、手動実行で検査します。CI ではテスト用の写真と、その場で生成した MP4 で配布用 EXE を操作します。テスト画像・映像は配布物に含めません。自動公開はしません。実機カメラは CI の対象外です。
 
 1. バージョン、変更履歴、検証記録、リリースノートを更新します。対象のコミットで CI が完了したら、その実行の `MiddleFingerDetection-windows-x64` を空のディレクトリに取得します。
 2. デモ動画を添付する場合は同じコミットの作業ツリーで `./scripts/render-demo.ps1` を実行します。開発環境の FFmpeg（libx264）を使います。作業中は約 610 MB の一時領域を使用します。

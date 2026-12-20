@@ -58,7 +58,18 @@
             <TextBlock Text="写真に合成" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </RadioButton>
         </UniformGrid>
-        <TextBlock Style="{StaticResource Note}" x:Name="Privacy" Margin="0,8,0,16" TextWrapping="Wrap" />
+        <DockPanel Margin="0,9,0,15">
+          <Button DockPanel.Dock="Right" Name="Adjust" Height="36" Margin="12,0,0,0" Padding="11,0"
+                  Background="{StaticResource Lavender}" Foreground="{StaticResource Pressed}"
+                  BorderThickness="0" Visibility="Collapsed" Click="AdjustClicked"
+                  AutomationProperties.Name="指先を調整" AutomationProperties.AutomationId="AdjustTips">
+            <StackPanel Orientation="Horizontal">
+              <c:Icon Kind="Joints" Width="16" Height="16" Margin="0,0,7,0" />
+              <TextBlock Text="指先を調整" />
+            </StackPanel>
+          </Button>
+          <TextBlock Style="{StaticResource Note}" x:Name="Privacy" TextWrapping="Wrap" />
+        </DockPanel>
         <TextBlock Style="{StaticResource Field}" Text="形式" Margin="0,0,0,8" />
         <UniformGrid Rows="1" Columns="2" Margin="-4,0">
           <RadioButton Style="{StaticResource Tile}" x:Name="Still" Checked="Changed" Margin="4,0" Height="68"
